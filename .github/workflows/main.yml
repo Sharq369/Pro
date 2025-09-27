@@ -1,0 +1,5 @@
+name: Toggle Leaked Password Protection on: workflow_dispatch: inputs: enable: description: 'Enable leaked_password_protection (true/false)' required: false default: 'true' jobs: toggle: runs-on: ubuntu-latest steps: - name: Toggle setting via curl env: PROJECT_REF: ${{ secrets.PROJECT_REF }} SERVICE_ROLE_KEY: ${{ secrets.SERVICE_ROLE_KEY }} ENABLE: ${{ github.event.inputs.enable }} run: | if [ -z "${PROJECT_REF}" ] || [ -z "${SERVICE_ROLE_KEY}" ]; then echo "PROJECT_REF and SERVICE_ROLE_KEY must be set in repository secrets." exit 1 fi curl -X PATCH "https://${PROJECT_REF}.supabase.co/auth/v1/admin/settings"
+-H "apikey: ${SERVICE_ROLE_KEY}"
+-H "Authorization: Bearer ${SERVICE_ROLE_KEY}"
+-H "Content-Type: application/json"
+-d "{"leaked_password_protection": ${ENABLE}}"
